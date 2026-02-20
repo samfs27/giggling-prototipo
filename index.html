@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GigLink – Protótipo Clicável (MVP)</title>
+  <style>
+    :root{
+      --bg:#0b0d12; --text:#e7e9ee; --muted:#a5adbd; --accent:#7aa2ff;
+      --good:#48d597; --warn:#ffcc66; --bad:#ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius2:22px; --pad:18px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:var(--font);
+      background:
+        radial-gradient(1200px 600px at 30% -20%, rgba(122,162,255,.22), transparent 55%),
+        radial-gradient(900px 500px at 80% 0%, rgba(72,213,151,.18), transparent 60%),
+        var(--bg);
+      color:var(--text);
+    }
+    a{color:inherit}
+    .app{min-height:100%; display:flex; flex-direction:column}
+    .topnav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 18px; border-bottom:1px solid rgba(37,48,74,.6);
+      background: rgba(11,13,18,.65); backdrop-filter: blur(10px);
+      position:sticky; top:0; z-index:50;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px}
+    .logo{
+      width:34px; height:34px; border-radius:10px;
+      background: linear-gradient(135deg, rgba(122,162,255,.95), rgba(72,213,151,.9));
+      box-shadow: 0 10px 30px rgba(122,162,255,.18);
+    }
+    .pill{
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(37,48,74,.8); background: rgba(27,35,64,.55);
+      color:var(--muted); font-size:12px; display:inline-flex; gap:6px; align-items:center;
+      user-select:none;
+    }
+    .pill.dot::before{content:""; width:7px; height:7px; border-radius:50%; background: var(--accent); display:inline-block}
+    .pill.good.dot::before{background:var(--good)}
+    .pill.warn.dot::before{background:var(--warn)}
+    .pill.bad.dot::before{background:var(--bad)}
+    .navlinks{display:flex; gap:14px; align-items:center; color:var(--muted); font-size:14px}
+    .navlinks a{opacity:.9; text-decoration:none}
+    .navlinks a:hover{opacity:1; color:var(--text)}
+    .btn{
+      border:1px solid rgba(37,48,74,.9);
+      background: rgba(17,21,34,.75);
+      color:var(--text);
+      padding:10px 12px; border-radius:12px;
+      cursor:pointer; font-weight:650;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      text-decoration:none;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(27,35,64,.75); border-color: rgba(122,162,255,.35)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(122,162,255,.95), rgba(122,162,255,.65));
+      border-color: rgba(122,162,255,.8);
+      color:#0b0d12;
+    }
+    .btn.good{
+      background: linear-gradient(135deg, rgba(72,213,151,.95), rgba(72,213,151,.65));
+      border-color: rgba(72,213,151,.8);
+      color:#07110d;
+    }
+    .btn.ghost{background: transparent}
+    .btn.small{padding:8px 10px; border-radius:11px; font-size:13px}
+    .container{max-width:1100px; margin:0 auto; padding: 26px 18px 56px}
+    .card{
+      background: rgba(17,21,34,.78);
+      border:1px solid rgba(37,48,74,.7);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      padding: var(--pad);
+    }
+    .card.flat{box-shadow:none}
+    .h1{font-size:40px; line-height:1.05; margin:0 0 10px; letter-spacing:-.6px}
+    .h2{font-size:22px; margin:0 0 8px}
+    .h3{font-size:16px; margin:0 0 8px; color:var(--muted); font-weight:750}
+    .p{color:var(--muted); margin:0 0 12px; line-height:1.45}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .split{display:grid; grid-template-columns: 1.25fr .75fr; gap:18px}
+    .two{display:grid; grid-template-columns: 1fr 1fr; gap:18px}
+    .three{display:grid; grid-template-columns: 1fr 1fr 1fr; gap:18px}
+    .kpi{display:flex; flex-direction:column; gap:4px}
+    .kpi b{font-size:20px}
+    .kpi span{font-size:13px; color:var(--muted)}
+    .field{display:flex; flex-direction:column; gap:7px; margin: 0 0 12px}
+    .label{font-size:13px; color:var(--muted)}
+    input, select, textarea{
+      background: rgba(15,19,32,.85);
+      border:1px solid rgba(37,48,74,.85);
+      color:var(--text);
+      padding:10px 12px; border-radius:12px;
+      outline:none;
+    }
+    textarea{min-height:90px; resize:vertical}
+    input:focus, select:focus, textarea:focus{border-color: rgba(122,162,255,.65)}
+    .divider{height:1px; background: rgba(37,48,74,.65); margin:14px 0}
+    .hint{font-size:12px; color:var(--muted)}
+    .muted{color:var(--muted)}
+    .right{margin-left:auto}
+    .hide{display:none !important}
+
+    .appwrap{display:grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 62px)}
+    .sidebar{
+      border-right:1px solid rgba(37,48,74,.6);
+      padding:18px 12px;
+      background: rgba(11,13,18,.45); backdrop-filter: blur(8px);
+    }
+    .side-title{font-size:12px; color:var(--muted); margin: 8px 10px}
+    .side a{
+      display:flex; gap:10px; align-items:center;
+      padding:10px 12px; border-radius:14px;
+      text-decoration:none; color:var(--muted);
+      border:1px solid transparent;
+      margin: 4px 6px;
+    }
+    .side a:hover{background: rgba(27,35,64,.5); color:var(--text)}
+    .side a.active{
+      background: rgba(122,162,255,.14);
+      border-color: rgba(122,162,255,.35);
+      color: var(--text);
+    }
+    .main{padding: 22px 18px 56px}
+    .sticky{
+      position: sticky; top: 78px;
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding: 12px; border-radius: var(--radius2);
+      background: rgba(17,21,34,.65); border:1px solid rgba(37,48,74,.65);
+      box-shadow: var(--shadow);
+      height: fit-content;
+    }
+
+    .list{display:flex; flex-direction:column; gap:10px}
+    .item{
+      display:flex; gap:12px; align-items:flex-start;
+      padding:12px; border-radius:16px;
+      background: rgba(15,19,32,.75);
+      border:1px solid rgba(37,48,74,.65);
+    }
+    .avatar{
+      width:46px; height:46px; border-radius:14px;
+      background: linear-gradient(135deg, rgba(122,162,255,.35), rgba(72,213,151,.25));
+      border:1px solid rgba(37,48,74,.75);
+      flex: 0 0 auto;
+    }
+    .item h4{margin:0; font-size:15px}
+    .item p{margin:4px 0 0; color:var(--muted); font-size:13px; line-height:1.35}
+    .meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center}
+    .tags{display:flex; gap:6px; flex-wrap:wrap}
+    .tag{
+      font-size:12px; color:var(--muted);
+      border:1px solid rgba(37,48,74,.8);
+      background: rgba(27,35,64,.45);
+      padding:5px 8px; border-radius:999px;
+    }
+
+    .deal{display:grid; grid-template-columns: 260px 1fr 320px; gap:14px}
+    .pane{padding:12px; border-radius: var(--radius2); background: rgba(17,21,34,.74); border:1px solid rgba(37,48,74,.65); box-shadow: var(--shadow)}
+    .pane h3{margin:0 0 10px; font-size:14px; color:var(--muted); font-weight:750}
+    .conv{display:flex; flex-direction:column; gap:10px}
+    .conv .c{padding:10px; border-radius:14px; border:1px solid rgba(37,48,74,.65); background: rgba(15,19,32,.7); cursor:pointer}
+    .conv .c.active{border-color: rgba(122,162,255,.55); background: rgba(122,162,255,.10)}
+    .chat{display:flex; flex-direction:column; gap:10px; height: 560px}
+    .bubble{max-width: 85%; padding:10px 12px; border-radius:14px; border:1px solid rgba(37,48,74,.65); background: rgba(15,19,32,.75); color:var(--text)}
+    .bubble.me{margin-left:auto; background: rgba(72,213,151,.10); border-color: rgba(72,213,151,.35)}
+    .chatlog{display:flex; flex-direction:column; gap:10px; overflow:auto; padding-right:6px}
+    .composer{margin-top:auto; display:flex; gap:10px}
+    .composer input{flex:1}
+
+    .backdrop{
+      position:fixed; inset:0; background: rgba(0,0,0,.55);
+      display:flex; align-items:center; justify-content:center;
+      z-index:100; padding: 18px;
+    }
+    .modal{
+      width:min(760px, 100%);
+      border-radius: 22px;
+      background: rgba(17,21,34,.92);
+      border:1px solid rgba(37,48,74,.75);
+      box-shadow: 0 30px 90px rgba(0,0,0,.55);
+      padding:18px;
+    }
+    .toast{
+      position:fixed; right:16px; bottom:16px;
+      background: rgba(17,21,34,.95); border:1px solid rgba(37,48,74,.8);
+      padding:12px 14px; border-radius:16px; box-shadow: var(--shadow);
+      max-width: 360px; z-index:200;
+    }
+
+    @media (max-width: 980px){
+      .split{grid-template-columns:1fr}
+      .two,.three{grid-template-columns:1fr}
+      .appwrap{grid-template-columns:1fr}
+      .sidebar{display:none}
+      .deal{grid-template-columns:1fr}
+      .chat{height:auto}
+      .sticky{position:relative; top:auto}
+    }
+  
+    /* Mobile top-nav collapsible menu (PT-BR) */
+    .nav-toggle{
+      display:none;
+      border:1px solid rgba(37,48,74,.9);
+      background: rgba(17,21,34,.75);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:850;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+    }
+    .nav-toggle:hover{background: rgba(27,35,64,.75); border-color: rgba(122,162,255,.35)}
+    .nav-toggle:active{transform: translateY(1px)}
+
+    .mobile-menu{
+      display:none;
+      position:absolute;
+      right:18px;
+      top:64px;
+      width:min(340px, calc(100vw - 36px));
+      background: rgba(17,21,34,.95);
+      border:1px solid rgba(37,48,74,.75);
+      border-radius:16px;
+      box-shadow: var(--shadow);
+      padding:10px;
+      z-index:999;
+    }
+    .mobile-menu .menu-section{
+      padding:8px 8px 4px;
+      color: var(--muted);
+      font-size:12px;
+      font-weight:850;
+      letter-spacing:.2px;
+    }
+    .mobile-menu a.btn{
+      width:100%;
+      justify-content:flex-start;
+      margin: 6px 0;
+    }
+    .mobile-menu .divider{margin:10px 0}
+
+    @media (max-width: 520px){
+      /* hide the wide menus */
+      #publicLinks, #appLinks{ display:none !important; }
+      .nav-toggle{ display:inline-flex; align-items:center; gap:8px; }
+      .topnav{ position:sticky; }
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topnav">
+    <div class="brand"><div class="logo"></div>GigLink <span class="pill dot" id="rolePill">Público</span></div>
+    <div class="navlinks" id="publicLinks">
+      <a href="#/landing">Como funciona</a>
+      <a href="#/landing">Preços</a>
+      <a href="#/login">Entrar</a>
+      <a class="btn primary" href="#/signup-role">Criar conta</a>
+    </div>
+    <div class="navlinks hide" id="appLinks">
+      <a class="pill" href="#/sitemap" title="Ir para o mapa do protótipo">Mapa</a>
+      <span class="pill">Demo: trocar papel</span>
+      <a class="btn small" href="#/club/dashboard" onclick="setRole('club')">Casa</a>
+      <a class="btn small" href="#/musician/dashboard" onclick="setRole('musician')">Músico</a>
+      <a class="btn small ghost" href="#/landing" onclick="setRole('public')">Sair</a>
+    </div>
+  </div>
+
+  <button class="nav-toggle" id="navToggle" onclick="toggleMobileMenu()">☰ Menu</button>
+  <div class="mobile-menu" id="mobileMenu"></div>
+
+  <div id="view"></div>
+  <div id="modalRoot" class="hide"></div>
+  <div id="toastRoot" class="hide"></div>
+</div>
+
+<script>
+  const state = {
+    role: 'public',
+    club: { name:'The Fox & Crown', city:'Brighton', budgetMin:250, budgetMax:800 },
+    musician: { name:'Neon Trio', city:'London', priceFrom:450 },
+    selectedActId: 'act-1',
+    inquiry: {
+      id: 'inq-101',
+      status: 'Solicitação', // Solicitação | Oferta enviada | Confirmado | Concluído
+      date: '2026-03-14',
+      start: '20:00',
+      end: '22:30',
+      budget: 600,
+      notes: 'Vibe indie/synth. 2 x 45 min.',
+      offer: null,
+      payment: { depositPaid:false, deposit:120, platformFee:45, total:600 }
+    }
+  };
+
+  const acts = [
+    { id:'act-1', name:'Neon Trio', city:'London', from:450, tags:['Indie','Synth','Trio'], blurb:'Show indie/synth de alta energia. Ótimo para sexta.' },
+    { id:'act-2', name:'Samba Aurora', city:'Bristol', from:520, tags:['Brasileiro','Festa','Banda'], blurb:'Samba moderno + pop. Levanta a casa.' },
+    { id:'act-3', name:'DJ Vanta', city:'Manchester', from:300, tags:['DJ','House','Disco'], blurb:'House/disco até tarde, transições suaves.' },
+    { id:'act-4', name:'Acoustic Atlas', city:'Brighton', from:280, tags:['Acústico','Covers','Duo'], blurb:'Duo acústico, perfeito para início da noite.' }
+  ];
+
+  function money(n){ return '£' + Number(n).toFixed(0); }
+
+  function setRole(role){
+    state.role = role;
+    renderTop();
+  }
+
+  function renderTop(){
+    const publicLinks = document.getElementById('publicLinks');
+    const appLinks = document.getElementById('appLinks');
+    const rolePill = document.getElementById('rolePill');
+    rolePill.textContent = state.role === 'public' ? 'Público' : (state.role === 'club' ? 'Casa' : 'Músico');
+
+    if(state.role === 'public'){
+      publicLinks.classList.remove('hide');
+      appLinks.classList.add('hide');
+    }else{
+      publicLinks.classList.add('hide');
+      appLinks.classList.remove('hide');
+    }
+  
+    // Build mobile menu items (based on role)
+    const mm = document.getElementById('mobileMenu');
+    if(mm){
+      if(state.role === 'public'){
+        mm.innerHTML = `
+          <div class="menu-section">NAVEGAÇÃO</div>
+          <a class="btn" href="#/landing" onclick="closeMobileMenu()">Como funciona</a>
+          <a class="btn" href="#/landing" onclick="closeMobileMenu()">Preços</a>
+          <a class="btn" href="#/login" onclick="closeMobileMenu()">Entrar</a>
+          <a class="btn primary" href="#/signup-role" onclick="closeMobileMenu()">Criar conta</a>
+          <div class="divider"></div>
+          <a class="btn" href="#/sitemap" onclick="closeMobileMenu()">Mapa do protótipo</a>
+        `;
+      }else{
+        mm.innerHTML = `
+          <div class="menu-section">ATALHOS</div>
+          <a class="btn" href="#/sitemap" onclick="closeMobileMenu()">Mapa</a>
+          <div class="divider"></div>
+          <div class="menu-section">TROCAR PAPEL (DEMO)</div>
+          <a class="btn" href="#/club/dashboard" onclick="setRole('club'); closeMobileMenu()">Casa</a>
+          <a class="btn" href="#/musician/dashboard" onclick="setRole('musician'); closeMobileMenu()">Músico</a>
+          <a class="btn ghost" href="#/landing" onclick="setRole('public'); closeMobileMenu()">Sair</a>
+        `;
+      }
+    }
+
+  }
+
+  function toast(msg){
+    const root = document.getElementById('toastRoot');
+    root.classList.remove('hide');
+    root.innerHTML = '<div class="toast">'+escapeHtml(msg)+'</div>';
+    setTimeout(()=>{ root.classList.add('hide'); root.innerHTML=''; }, 2400);
+  }
+
+  
+  function toggleMobileMenu(force){
+    const mm = document.getElementById('mobileMenu');
+    if(!mm) return;
+    const isOpen = (mm.style.display === 'block');
+    const next = (force !== undefined) ? force : !isOpen;
+    mm.style.display = next ? 'block' : 'none';
+  }
+  function closeMobileMenu(){
+    const mm = document.getElementById('mobileMenu');
+    if(!mm) return;
+    mm.style.display = 'none';
+  }
+
+  // Close menu when clicking outside
+  document.addEventListener('click', (e)=>{
+    const mm = document.getElementById('mobileMenu');
+    const btn = document.getElementById('navToggle');
+    if(!mm || !btn) return;
+    if(mm.style.display !== 'block') return;
+    if(mm.contains(e.target) || btn.contains(e.target)) return;
+    closeMobileMenu();
+  });
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function showModal(innerHtml){
+    const root = document.getElementById('modalRoot');
+    root.classList.remove('hide');
+    root.innerHTML = '<div class="backdrop" onclick="if(event.target.classList.contains(\'backdrop\')) closeModal()"><div class="modal">'+innerHtml+'</div></div>';
+  }
+  function closeModal(){
+    const root = document.getElementById('modalRoot');
+    root.classList.add('hide');
+    root.innerHTML = '';
+  }
+
+  function openRequestModal(){
+    const act = acts.find(a=>a.id===state.selectedActId) || acts[0];
+    showModal(`
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div>
+          <h2 style="margin:0">Solicitar show</h2>
+          <div class="muted" style="margin-top:6px">Para: <b>${escapeHtml(act.name)}</b> · ${escapeHtml(act.city)}</div>
+        </div>
+        <div class="right"><button class="btn small ghost" onclick="closeModal()">✕</button></div>
+      </div>
+      <div class="divider"></div>
+      <div class="two">
+        <div class="field"><div class="label">Data do evento</div>
+          <input type="date" value="${state.inquiry.date}" onchange="state.inquiry.date=this.value">
+        </div>
+        <div class="field"><div class="label">Orçamento</div>
+          <input value="${state.inquiry.budget}" onchange="state.inquiry.budget=Number(this.value||0); state.inquiry.payment.total=state.inquiry.budget;">
+          <div class="hint">Protótipo: total = orçamento.</div>
+        </div>
+      </div>
+      <div class="two">
+        <div class="field"><div class="label">Início</div><input value="${state.inquiry.start}" onchange="state.inquiry.start=this.value"></div>
+        <div class="field"><div class="label">Fim</div><input value="${state.inquiry.end}" onchange="state.inquiry.end=this.value"></div>
+      </div>
+      <div class="field"><div class="label">Observações</div>
+        <textarea onchange="state.inquiry.notes=this.value">${escapeHtml(state.inquiry.notes)}</textarea>
+      </div>
+      <div class="row">
+        <button class="btn primary" onclick="
+          state.inquiry.status='Solicitação';
+          state.inquiry.offer=null;
+          state.inquiry.payment.depositPaid=false;
+          closeModal();
+          location.hash='#/club/deal-room';
+          toast('Solicitação enviada (demo).');
+        ">Enviar solicitação</button>
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <div class="right"><span class="pill dot warn">Fluxo MVP</span></div>
+      </div>
+    `);
+  }
+
+  function openOfferModal(){
+    showModal(`
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div>
+          <h2 style="margin:0">Enviar oferta</h2>
+          <div class="muted" style="margin-top:6px">Defina preço + termos para esta data.</div>
+        </div>
+        <div class="right"><button class="btn small ghost" onclick="closeModal()">✕</button></div>
+      </div>
+      <div class="divider"></div>
+      <div class="two">
+        <div class="field"><div class="label">Preço total</div>
+          <input value="${state.inquiry.payment.total}" onchange="state.inquiry.payment.total=Number(this.value||0); state.inquiry.budget=state.inquiry.payment.total;">
+        </div>
+        <div class="field"><div class="label">Sinal (depósito)</div>
+          <input value="${state.inquiry.payment.deposit}" onchange="state.inquiry.payment.deposit=Number(this.value||0);">
+        </div>
+      </div>
+      <div class="field"><div class="label">Termos (protótipo)</div>
+        <textarea onchange="state.inquiry.offerTerms=this.value">2 x 45min. Chegada 60 min antes. Casa fornece energia e área segura.</textarea>
+      </div>
+      <div class="row">
+        <button class="btn good" onclick="
+          state.inquiry.status='Oferta enviada';
+          state.inquiry.offer={ price: state.inquiry.payment.total, deposit: state.inquiry.payment.deposit, terms: state.inquiry.offerTerms||'' };
+          closeModal();
+          toast('Oferta enviada (demo).');
+          render();
+        ">Enviar oferta</button>
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+      </div>
+    `);
+  }
+
+  function openPaymentModal(){
+    const total = state.inquiry.payment.total;
+    const dep = state.inquiry.payment.deposit;
+    const fee = state.inquiry.payment.platformFee;
+    showModal(`
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div>
+          <h2 style="margin:0">Pagar sinal</h2>
+          <div class="muted" style="margin-top:6px">Tela de pagamento (demo – sem cobrança real).</div>
+        </div>
+        <div class="right"><button class="btn small ghost" onclick="closeModal()">✕</button></div>
+      </div>
+      <div class="divider"></div>
+      <div class="card flat" style="background:rgba(15,19,32,.65)">
+        <div class="kv"><span>Total do show</span><b>${money(total)}</b></div>
+        <div class="kv"><span>Sinal agora</span><b>${money(dep)}</b></div>
+        <div class="kv"><span>Taxa da plataforma</span><b>${money(fee)}</b></div>
+        <div class="divider"></div>
+        <div class="total"><span>Pagar agora</span><span>${money(dep + fee)}</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="field"><div class="label">Cartão</div><input placeholder="4242 4242 4242 4242 (demo)"></div>
+      <div class="row">
+        <button class="btn primary" onclick="
+          state.inquiry.payment.depositPaid=true;
+          state.inquiry.status='Confirmado';
+          closeModal();
+          toast('Sinal pago. Show confirmado (demo).');
+          render();
+        ">Pagar agora</button>
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+      </div>
+    `);
+  }
+
+  function appShell(sideItems, activeHref, contentHtml){
+    const side = `
+      <div class="sidebar">
+        <div class="side-title">${state.role === 'club' ? 'MENU – CASA' : 'MENU – MÚSICO'}</div>
+        <div class="side">
+          ${sideItems.map(it => `
+            <a href="${it.href}" class="${it.href===activeHref?'active':''}">
+              <span style="width:10px;height:10px;border-radius:3px;background:${it.color};display:inline-block"></span>
+              ${it.label}
+            </a>`).join('')}
+        </div>
+        <div class="divider"></div>
+        <div class="side-title">DADOS (DEMO)</div>
+        <div style="padding:0 10px" class="muted">
+          ${state.role==='club'
+            ? `${escapeHtml(state.club.name)}<br/>${escapeHtml(state.club.city)}`
+            : `${escapeHtml(state.musician.name)}<br/>${escapeHtml(state.musician.city)}`}
+        </div>
+      </div>
+    `;
+    return `<div class="appwrap">${side}<div class="main">${contentHtml}</div></div>`;
+  }
+
+  function pageSitemap(){
+    const links = [
+      ['Landing', '#/landing'],
+      ['Mapa do protótipo', '#/sitemap'],
+      ['Entrar', '#/login'],
+      ['Criar conta (papel)', '#/signup-role'],
+      ['Casa: Onboarding 1', '#/club/onboarding-1'],
+      ['Casa: Onboarding 2', '#/club/onboarding-2'],
+      ['Casa: Dashboard', '#/club/dashboard'],
+      ['Casa: Buscar artistas', '#/club/search'],
+      ['Casa: Perfil do artista', '#/club/act/act-1'],
+      ['Casa: Sala de negociação', '#/club/deal-room'],
+      ['Casa: Reservas', '#/club/bookings'],
+      ['Casa: Configurações', '#/club/settings'],
+      ['Músico: Onboarding 1', '#/musician/onboarding-1'],
+      ['Músico: Onboarding 2', '#/musician/onboarding-2'],
+      ['Músico: Onboarding 3', '#/musician/onboarding-3'],
+      ['Músico: Dashboard', '#/musician/dashboard'],
+      ['Músico: Perfil', '#/musician/profile'],
+      ['Músico: Sala de negociação', '#/musician/deal-room'],
+      ['Músico: Reservas', '#/musician/bookings'],
+      ['Músico: Pagamentos', '#/musician/payouts'],
+    ];
+    const items = links.map(([t,h])=>`<div class="item" style="align-items:center"><div class="avatar"></div><div style="flex:1"><h4 style="margin:0">${escapeHtml(t)}</h4><p style="margin:6px 0 0" class="muted">${escapeHtml(h)}</p></div><a class="btn small primary" href="${h}">Abrir</a></div>`).join('');
+    return `
+      <div class="container">
+        <div class="card">
+          <div class="row">
+            <div>
+              <div class="h2">Mapa do protótipo</div>
+              <p class="p">Atalhos para todas as telas (hash routes).</p>
+            </div>
+            <div class="right">
+              <a class="btn" href="mobile.html#/sitemap">Abrir versão mobile (390px)</a>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="list">${items}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function pageLanding(){
+    return `
+      <div class="container">
+        <div class="split">
+          <div class="card">
+            <div class="h1">Reserve música ao vivo em minutos.</div>
+            <p class="p">Casas encontram artistas por local, estilo e orçamento — e fecham tudo numa sala única (chat + oferta + sinal).</p>
+            <div class="row">
+              <a class="btn primary" href="#/signup-role">Sou uma Casa</a>
+              <a class="btn" href="#/signup-role" onclick="window.__preferredRole='musician'">Sou Músico/Banda</a>
+              <a class="btn ghost" href="#/club/search" onclick="setRole('club')">Ver demo como Casa →</a>
+              <a class="btn" href="#/sitemap" onclick="setRole('public')">Mapa</a>
+            </div>
+            <div class="divider"></div>
+            <div class="three">
+              <div class="kpi"><b>Buscar</b><span>Data, estilo, preço</span></div>
+              <div class="kpi"><b>Negociar</b><span>Chat + oferta + status</span></div>
+              <div class="kpi"><b>Pagar</b><span>Sinal + taxa</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="h2">Como funciona</div>
+            <div class="list">
+              <div class="item"><div class="avatar"></div><div><h4>1) A casa busca artistas</h4><p>Perfis com mídia, logística e preço base.</p></div></div>
+              <div class="item"><div class="avatar"></div><div><h4>2) Envia solicitação</h4><p>Data/hora/orçamento e observações. O artista responde com oferta.</p></div></div>
+              <div class="item"><div class="avatar"></div><div><h4>3) Confirma e paga sinal</h4><p>Aceita oferta, paga sinal. Reserva confirmada.</p></div></div>
+            </div>
+            <div class="divider"></div>
+            <p class="hint">Dica: faça login como Casa ou Músico para ver ambos os lados. Use “trocar papel” no topo.</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function pageLogin(){
+    return `
+      <div class="container">
+        <div class="card" style="max-width:520px;margin:0 auto;">
+          <div class="h2">Entrar</div>
+          <p class="p">Protótipo — qualquer e-mail/senha funciona.</p>
+          <div class="field"><div class="label">E-mail</div><input placeholder="voce@casa.com" /></div>
+          <div class="field"><div class="label">Senha</div><input type="password" placeholder="••••••••" /></div>
+          <div class="row">
+            <button class="btn primary" onclick="setRole('club'); location.hash='#/club/dashboard'; toast('Entrou como Casa (demo).')">Entrar como Casa</button>
+            <button class="btn" onclick="setRole('musician'); location.hash='#/musician/dashboard'; toast('Entrou como Músico (demo).')">Entrar como Músico</button>
+            <a class="btn ghost" href="#/sitemap">Mapa</a>
+          </div>
+          <div class="divider"></div>
+          <div class="row"><span class="muted">Sem conta?</span> <a href="#/signup-role">Criar</a></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function pageSignupRole(){
+    const pref = window.__preferredRole || 'club';
+    return `
+      <div class="container">
+        <div class="card" style="max-width:820px;margin:0 auto;">
+          <div class="h2">Criar conta</div>
+          <p class="p">Escolha seu papel (protótipo).</p>
+          <div class="two">
+            <div class="card flat" style="background:rgba(15,19,32,.65); border-color:${pref==='club'?'rgba(122,162,255,.55)':'rgba(37,48,74,.65)'}">
+              <div class="h2">Casa / Bar / Clube</div>
+              <p class="p">Buscar artistas, solicitar, confirmar e pagar sinal.</p>
+              <button class="btn primary" onclick="setRole('club'); location.hash='#/club/onboarding-1'; toast('Papel: Casa.');">Continuar</button>
+            </div>
+            <div class="card flat" style="background:rgba(15,19,32,.65); border-color:${pref==='musician'?'rgba(72,213,151,.55)':'rgba(37,48,74,.65)'}">
+              <div class="h2">Músico / Banda</div>
+              <p class="p">Criar perfil, responder solicitações, enviar oferta.</p>
+              <button class="btn primary" onclick="setRole('musician'); location.hash='#/musician/onboarding-1'; toast('Papel: Músico.');">Continuar</button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <a class="btn ghost" href="#/sitemap">Mapa</a>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---- Casa (club) ----
+  const clubSide = [
+    { label:'Painel', href:'#/club/dashboard', color:'rgba(122,162,255,.9)' },
+    { label:'Buscar artistas', href:'#/club/search', color:'rgba(72,213,151,.9)' },
+    { label:'Mensagens', href:'#/club/deal-room', color:'rgba(255,204,102,.9)' },
+    { label:'Reservas', href:'#/club/bookings', color:'rgba(255,107,107,.9)' },
+    { label:'Configurações', href:'#/club/settings', color:'rgba(165,173,189,.9)' },
+  ];
+
+  function clubOnboarding(step){
+    const steps = [
+      { title:'Cadastro – Passo 1 (Básico)', body: `
+        <div class="field"><div class="label">Nome da casa</div><input value="${escapeHtml(state.club.name)}" onchange="state.club.name=this.value" /></div>
+        <div class="two">
+          <div class="field"><div class="label">Cidade</div><input value="${escapeHtml(state.club.city)}" onchange="state.club.city=this.value" /></div>
+          <div class="field"><div class="label">Capacidade</div><input placeholder="ex.: 120" /></div>
+        </div>
+      `},
+      { title:'Cadastro – Passo 2 (Preferências)', body: `
+        <div class="two">
+          <div class="field"><div class="label">Estilos preferidos</div>
+            <input value="Indie, Pop, Acústico" />
+            <div class="hint">MVP: texto ou tags.</div>
+          </div>
+          <div class="field"><div class="label">Tem PA?</div>
+            <select><option>Sim</option><option>Não</option></select>
+          </div>
+        </div>
+        <div class="two">
+          <div class="field"><div class="label">Orçamento mínimo</div><input value="${state.club.budgetMin}" onchange="state.club.budgetMin=Number(this.value||0)" /></div>
+          <div class="field"><div class="label">Orçamento máximo</div><input value="${state.club.budgetMax}" onchange="state.club.budgetMax=Number(this.value||0)" /></div>
+        </div>
+      `}
+    ];
+    const s = steps[Math.max(0, Math.min(steps.length-1, step-1))];
+    const content = `
+      <div class="card" style="max-width:820px">
+        <div class="row">
+          <div>
+            <div class="h2">${s.title}</div>
+            <p class="p">Mantenha simples no MVP. Dá para enriquecer depois.</p>
+          </div>
+          <div class="right"><span class="pill dot ${step===steps.length?'good':'warn'}">${step}/${steps.length}</span></div>
+        </div>
+        ${s.body}
+        <div class="row">
+          ${step>1?`<a class="btn" href="#/club/onboarding-${step-1}">Voltar</a>`:''}
+          <div class="right"></div>
+          ${step<steps.length
+            ? `<a class="btn primary" href="#/club/onboarding-${step+1}">Continuar</a>`
+            : `<a class="btn primary" href="#/club/dashboard" onclick="toast('Cadastro salvo (demo).')">Finalizar</a>`}
+        </div>
+      </div>
+    `;
+    return appShell(clubSide, `#/club/onboarding-${step}`, content);
+  }
+
+  function clubDashboard(){
+    const status = state.inquiry.status;
+    const statusPill = status === 'Confirmado'
+      ? '<span class="pill dot good">Confirmado</span>'
+      : status === 'Oferta enviada'
+        ? '<span class="pill dot warn">Oferta enviada</span>'
+        : '<span class="pill dot warn">Solicitação</span>';
+
+    const content = `
+      <div class="split">
+        <div class="card">
+          <div class="h2">Painel da Casa</div>
+          <p class="p">Comece buscando artistas por data e orçamento.</p>
+          <div class="row">
+            <a class="btn primary" href="#/club/search">Buscar artistas</a>
+            <a class="btn" href="#/club/deal-room">Abrir negociação</a>
+          </div>
+          <div class="divider"></div>
+          <div class="three">
+            <div class="kpi"><b>${money(state.inquiry.payment.total)}</b><span>Total (exemplo)</span></div>
+            <div class="kpi"><b>${money(state.inquiry.payment.deposit)}</b><span>Sinal</span></div>
+            <div class="kpi"><b>${money(state.inquiry.payment.platformFee)}</b><span>Taxa</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="h2">Negociação atual</div>
+          <div class="item">
+            <div class="avatar"></div>
+            <div style="flex:1">
+              <h4>${escapeHtml(acts.find(a=>a.id==='act-1').name)}</h4>
+              <p>${escapeHtml(state.inquiry.date)} · ${escapeHtml(state.inquiry.start)}–${escapeHtml(state.inquiry.end)} · ${money(state.inquiry.payment.total)}</p>
+              <div class="meta">
+                ${statusPill}
+                <a class="btn small" href="#/club/deal-room">Abrir</a>
+                <a class="btn small" href="#/club/bookings">Reservas</a>
+              </div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="h3">Próxima ação</div>
+          <div class="row">
+            ${state.inquiry.status === 'Oferta enviada'
+              ? '<button class="btn primary" onclick="openPaymentModal()">Aceitar e pagar sinal</button>'
+              : state.inquiry.status === 'Solicitação'
+                ? '<a class="btn primary" href="#/club/search">Enviar solicitação</a>'
+                : '<a class="btn primary" href="#/club/bookings">Ver reserva</a>'}
+          </div>
+        </div>
+      </div>
+    `;
+    return appShell(clubSide, '#/club/dashboard', content);
+  }
+
+  function clubSearch(){
+    const cards = acts.map(a => `
+      <div class="item" style="align-items:center">
+        <div class="avatar"></div>
+        <div style="flex:1">
+          <h4>${escapeHtml(a.name)} <span class="muted">· ${escapeHtml(a.city)}</span></h4>
+          <div class="tags">${a.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+          <p>${escapeHtml(a.blurb)}</p>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:850; font-size:16px; margin-bottom:8px">A partir de ${money(a.from)}</div>
+          <div class="row" style="justify-content:flex-end">
+            <a class="btn small" href="#/club/act/${a.id}" onclick="state.selectedActId='${a.id}'">Ver perfil</a>
+            <button class="btn small primary" onclick="state.selectedActId='${a.id}'; openRequestModal();">Solicitar</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    const content = `
+      <div class="card">
+        <div class="row">
+          <div>
+            <div class="h2">Buscar artistas</div>
+            <p class="p">Filtros MVP: data, local, estilo, orçamento.</p>
+          </div>
+          <div class="right"><span class="pill dot">Resultados: ${acts.length}</span></div>
+        </div>
+        <div class="two">
+          <div class="field"><div class="label">Cidade</div><input value="${escapeHtml(state.club.city)}" /></div>
+          <div class="field"><div class="label">Data</div><input type="date" value="${escapeHtml(state.inquiry.date)}" onchange="state.inquiry.date=this.value" /></div>
+        </div>
+        <div class="three">
+          <div class="field"><div class="label">Estilo</div><select><option>Qualquer</option><option>Indie</option><option>Acústico</option><option>DJ</option><option>Brasileiro</option></select></div>
+          <div class="field"><div class="label">Orçamento máx.</div><input value="${state.club.budgetMax}" /></div>
+          <div class="field"><div class="label">Tipo</div><select><option>Qualquer</option><option>Solo</option><option>Duo</option><option>Banda</option><option>DJ</option></select></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="h2">Resultados</div>
+        <div class="list">${cards}</div>
+      </div>
+    `;
+    return appShell(clubSide, '#/club/search', content);
+  }
+
+  function clubActProfile(actId){
+    const a = acts.find(x => x.id===actId) || acts[0];
+    state.selectedActId = a.id;
+    const content = `
+      <div class="split">
+        <div class="card">
+          <div class="row">
+            <div class="avatar" style="width:64px;height:64px;border-radius:18px"></div>
+            <div>
+              <div class="h2">${escapeHtml(a.name)}</div>
+              <div class="muted">${escapeHtml(a.city)} · A partir de ${money(a.from)}</div>
+              <div class="tags" style="margin-top:10px">${a.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+            </div>
+            <div class="right"><span class="pill dot">Perfil</span></div>
+          </div>
+          <div class="divider"></div>
+          <div class="h2">Mídia</div>
+          <p class="p">MVP: links (YouTube/SoundCloud). Aqui: placeholders.</p>
+          <div class="two">
+            <div class="card flat" style="background:rgba(15,19,32,.65); height:130px; display:flex;align-items:center;justify-content:center">Vídeo</div>
+            <div class="card flat" style="background:rgba(15,19,32,.65); height:130px; display:flex;align-items:center;justify-content:center">Áudio</div>
+          </div>
+          <div class="divider"></div>
+          <div class="h2">Sobre</div>
+          <p class="p">${escapeHtml(a.blurb)} Chegamos 60 min antes, troca rápida e setlist adaptável.</p>
+          <div class="divider"></div>
+          <div class="h2">Logística</div>
+          <div class="two">
+            <div class="kpi"><b>2 x 45min</b><span>Set típico</span></div>
+            <div class="kpi"><b>30 min</b><span>Montagem</span></div>
+          </div>
+        </div>
+
+        <div class="sticky">
+          <div style="width:100%">
+            <div class="h2" style="margin:0">Solicitar show</div>
+            <p class="p" style="margin:6px 0 10px">Envie data/hora/orçamento e observações.</p>
+            <button class="btn primary" style="width:100%" onclick="openRequestModal()">Solicitar ${escapeHtml(a.name)}</button>
+            <div class="divider"></div>
+            <div class="kv"><span>Total (ex.)</span><b>${money(state.inquiry.payment.total)}</b></div>
+            <div class="kv"><span>Sinal (ex.)</span><b>${money(state.inquiry.payment.deposit)}</b></div>
+            <div class="hint" style="margin-top:10px">Protótipo: solicitar → negociar → oferta → pagar sinal.</div>
+          </div>
+        </div>
+      </div>
+    `;
+    return appShell(clubSide, '#/club/search', content);
+  }
+
+  function clubDealRoom(){
+    const status = state.inquiry.status;
+    const statusPill = status === 'Confirmado'
+      ? '<span class="pill dot good">Confirmado</span>'
+      : status === 'Oferta enviada'
+        ? '<span class="pill dot warn">Oferta enviada</span>'
+        : '<span class="pill dot warn">Solicitação</span>';
+
+    const rightActions = status === 'Oferta enviada'
+      ? `<button class="btn primary" style="width:100%" onclick="openPaymentModal()">Aceitar e pagar sinal</button>`
+      : status === 'Solicitação'
+        ? `<div class="hint">Aguardando oferta… (troque para Músico → enviar oferta)</div>`
+        : `<button class="btn good" style="width:100%" onclick="toast('Marcado como concluído (demo).'); state.inquiry.status='Concluído'; render();">Marcar como concluído</button>`;
+
+    const depositLine = state.inquiry.payment.depositPaid
+      ? `<span class="pill dot good">Sinal pago</span>`
+      : `<span class="pill dot warn">Sinal pendente</span>`;
+
+    const chatMessages = (status === 'Solicitação')
+      ? `
+        <div class="bubble">Olá! Queremos reservar para ${escapeHtml(state.inquiry.date)} (20:00–22:30). Orçamento ${money(state.inquiry.budget)}. Obs: ${escapeHtml(state.inquiry.notes)}</div>
+        <div class="bubble me">Obrigado! Vocês têm PA?</div>
+      `
+      : (status === 'Oferta enviada')
+        ? `
+          <div class="bubble">Recebido. Sim — podemos levar um PA pequeno se necessário.</div>
+          <div class="bubble">Oferta: ${money(state.inquiry.payment.total)} total, sinal ${money(state.inquiry.payment.deposit)}. 2 x 45min.</div>
+          <div class="bubble me">Perfeito — vamos confirmar agora.</div>
+        `
+        : `
+          <div class="bubble">Sinal recebido — reserva confirmada. Até lá!</div>
+          <div class="bubble me">Combinado. Fechamos detalhes perto da data.</div>
+        `;
+
+    const content = `
+      <div class="deal">
+        <div class="pane">
+          <h3>Conversas</h3>
+          <div class="conv">
+            <div class="c active" onclick="toast('Só existe 1 conversa na demo.')">
+              <b>${escapeHtml(acts.find(a=>a.id==='act-1').name)}</b><div class="muted" style="margin-top:4px">${escapeHtml(state.inquiry.date)} · ${money(state.inquiry.payment.total)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <h3>Chat</h3>
+          <div class="chat">
+            <div class="chatlog">${chatMessages}</div>
+            <div class="composer">
+              <input placeholder="Digite uma mensagem (demo)" onkeydown="if(event.key==='Enter'){toast('Mensagem enviada (demo).'); this.value='';}">
+              <button class="btn small" onclick="toast('Mensagem enviada (demo).')">Enviar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <h3>Resumo</h3>
+          <div class="row">${statusPill} ${depositLine}</div>
+          <div class="divider"></div>
+          <div class="kv"><span>Data</span><b>${escapeHtml(state.inquiry.date)}</b></div>
+          <div class="kv"><span>Hora</span><b>${escapeHtml(state.inquiry.start)}–${escapeHtml(state.inquiry.end)}</b></div>
+          <div class="kv"><span>Total</span><b>${money(state.inquiry.payment.total)}</b></div>
+          <div class="kv"><span>Sinal</span><b>${money(state.inquiry.payment.deposit)}</b></div>
+          <div class="kv"><span>Taxa</span><b>${money(state.inquiry.payment.platformFee)}</b></div>
+          <div class="divider"></div>
+          ${rightActions}
+          <div class="divider"></div>
+          <div class="hint">Dica: troque para <b>Músico</b> e clique “Enviar oferta”.</div>
+        </div>
+      </div>
+    `;
+    return appShell(clubSide, '#/club/deal-room', content);
+  }
+
+  function clubBookings(){
+    const content = `
+      <div class="card">
+        <div class="row">
+          <div><div class="h2">Reservas</div><p class="p">Próximas e passadas. MVP: cards.</p></div>
+          <div class="right"><a class="btn primary" href="#/club/search">Nova reserva</a></div>
+        </div>
+        <div class="divider"></div>
+
+        <div class="item">
+          <div class="avatar"></div>
+          <div style="flex:1">
+            <h4>${escapeHtml(acts.find(a=>a.id==='act-1').name)}</h4>
+            <p>${escapeHtml(state.inquiry.date)} · ${escapeHtml(state.inquiry.start)}–${escapeHtml(state.inquiry.end)} · ${money(state.inquiry.payment.total)}</p>
+            <div class="meta">
+              <span class="pill dot ${state.inquiry.status==='Confirmado'?'good':'warn'}">${escapeHtml(state.inquiry.status)}</span>
+              <span class="pill dot ${state.inquiry.payment.depositPaid?'good':'warn'}">${state.inquiry.payment.depositPaid?'Sinal pago':'Sinal pendente'}</span>
+              <a class="btn small" href="#/club/deal-room">Abrir negociação</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return appShell(clubSide, '#/club/bookings', content);
+  }
+
+  function clubSettings(){
+    const content = `
+      <div class="card" style="max-width:820px">
+        <div class="h2">Configurações</div>
+        <p class="p">MVP: perfil básico da casa.</p>
+        <div class="field"><div class="label">Nome</div><input value="${escapeHtml(state.club.name)}" onchange="state.club.name=this.value" /></div>
+        <div class="two">
+          <div class="field"><div class="label">Cidade</div><input value="${escapeHtml(state.club.city)}" onchange="state.club.city=this.value" /></div>
+          <div class="field"><div class="label">Orçamento máx.</div><input value="${state.club.budgetMax}" onchange="state.club.budgetMax=Number(this.value||0)" /></div>
+        </div>
+        <div class="row"><button class="btn primary" onclick="toast('Salvo (demo).')">Salvar</button></div>
+      </div>
+    `;
+    return appShell(clubSide, '#/club/settings', content);
+  }
+
+  // ---- Músico ----
+  const musicianSide = [
+    { label:'Painel', href:'#/musician/dashboard', color:'rgba(122,162,255,.9)' },
+    { label:'Perfil', href:'#/musician/profile', color:'rgba(72,213,151,.9)' },
+    { label:'Mensagens', href:'#/musician/deal-room', color:'rgba(255,204,102,.9)' },
+    { label:'Reservas', href:'#/musician/bookings', color:'rgba(255,107,107,.9)' },
+    { label:'Pagamentos', href:'#/musician/payouts', color:'rgba(165,173,189,.9)' },
+  ];
+
+  function musicianOnboarding(step){
+    const steps = [
+      { title:'Cadastro – Passo 1 (Básico)', body: `
+        <div class="field"><div class="label">Nome artístico</div><input value="${escapeHtml(state.musician.name)}" onchange="state.musician.name=this.value" /></div>
+        <div class="two">
+          <div class="field"><div class="label">Cidade</div><input value="${escapeHtml(state.musician.city)}" onchange="state.musician.city=this.value" /></div>
+          <div class="field"><div class="label">Tipo</div><select><option>Banda</option><option>Solo</option><option>Duo</option><option>DJ</option></select></div>
+        </div>
+      `},
+      { title:'Cadastro – Passo 2 (Estilos e Bio)', body: `
+        <div class="field"><div class="label">Estilos</div><input value="Indie, Synth" /></div>
+        <div class="field"><div class="label">Bio curta</div><textarea>Show indie/synth, 2 x 45min, montagem rápida.</textarea></div>
+      `},
+      { title:'Cadastro – Passo 3 (Preço e Mídia)', body: `
+        <div class="two">
+          <div class="field"><div class="label">A partir de</div><input value="${state.musician.priceFrom}" onchange="state.musician.priceFrom=Number(this.value||0)" /></div>
+          <div class="field"><div class="label">Raio (km)</div><input value="80" /></div>
+        </div>
+        <div class="field"><div class="label">Links de mídia</div><textarea>https://youtube.com/...\nhttps://soundcloud.com/...</textarea></div>
+      `}
+    ];
+    const s = steps[Math.max(0, Math.min(steps.length-1, step-1))];
+    const content = `
+      <div class="card" style="max-width:820px">
+        <div class="row">
+          <div><div class="h2">${s.title}</div><p class="p">Só o essencial para ser encontrado e reservado.</p></div>
+          <div class="right"><span class="pill dot ${step===steps.length?'good':'warn'}">${step}/${steps.length}</span></div>
+        </div>
+        ${s.body}
+        <div class="row">
+          ${step>1?`<a class="btn" href="#/musician/onboarding-${step-1}">Voltar</a>`:''}
+          <div class="right"></div>
+          ${step<steps.length
+            ? `<a class="btn primary" href="#/musician/onboarding-${step+1}">Continuar</a>`
+            : `<a class="btn primary" href="#/musician/dashboard" onclick="toast('Perfil salvo (demo).')">Finalizar</a>`}
+        </div>
+      </div>
+    `;
+    return appShell(musicianSide, `#/musician/onboarding-${step}`, content);
+  }
+
+  function musicianDashboard(){
+    const content = `
+      <div class="split">
+        <div class="card">
+          <div class="h2">Painel do Músico</div>
+          <p class="p">Responder rápido aumenta a conversão.</p>
+          <div class="row">
+            <a class="btn primary" href="#/musician/deal-room">Abrir negociação</a>
+            <a class="btn" href="#/musician/profile">Editar perfil</a>
+          </div>
+          <div class="divider"></div>
+          <div class="three">
+            <div class="kpi"><b>1</b><span>Nova solicitação</span></div>
+            <div class="kpi"><b>${money(state.musician.priceFrom)}</b><span>A partir de</span></div>
+            <div class="kpi"><b>80 km</b><span>Raio</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="h2">Próxima ação</div>
+          <p class="p">Envie uma oferta para a solicitação aberta.</p>
+          <button class="btn good" onclick="location.hash='#/musician/deal-room'">Ir para mensagens</button>
+        </div>
+      </div>
+    `;
+    return appShell(musicianSide, '#/musician/dashboard', content);
+  }
+
+  function musicianProfile(){
+    const content = `
+      <div class="card" style="max-width:900px">
+        <div class="row">
+          <div><div class="h2">Editar perfil</div><p class="p">Campos MVP.</p></div>
+          <div class="right"><button class="btn primary" onclick="toast('Salvo (demo).')">Salvar</button></div>
+        </div>
+        <div class="divider"></div>
+        <div class="two">
+          <div class="field"><div class="label">Nome</div><input value="${escapeHtml(state.musician.name)}" onchange="state.musician.name=this.value" /></div>
+          <div class="field"><div class="label">Cidade</div><input value="${escapeHtml(state.musician.city)}" onchange="state.musician.city=this.value" /></div>
+        </div>
+        <div class="two">
+          <div class="field"><div class="label">A partir de</div><input value="${state.musician.priceFrom}" onchange="state.musician.priceFrom=Number(this.value||0)" /></div>
+          <div class="field"><div class="label">Estilos</div><input value="Indie, Synth" /></div>
+        </div>
+        <div class="field"><div class="label">Bio</div><textarea>Show indie/synth, 2 x 45min, montagem rápida.</textarea></div>
+      </div>
+    `;
+    return appShell(musicianSide, '#/musician/profile', content);
+  }
+
+  function musicianDealRoom(){
+    const status = state.inquiry.status;
+    const statusPill = status === 'Confirmado'
+      ? '<span class="pill dot good">Confirmado</span>'
+      : status === 'Oferta enviada'
+        ? '<span class="pill dot warn">Oferta enviada</span>'
+        : '<span class="pill dot warn">Solicitação</span>';
+
+    const actionBlock = status === 'Solicitação'
+      ? `<button class="btn good" style="width:100%" onclick="openOfferModal()">Enviar oferta</button>`
+      : status === 'Oferta enviada'
+        ? `<div class="hint">Aguardando a casa aceitar e pagar o sinal…</div>`
+        : `<div class="hint">Show confirmado. Veja “Reservas”.</div>`;
+
+    const chatMessages = (status === 'Solicitação')
+      ? `
+        <div class="bubble">Olá! Queremos reservar para ${escapeHtml(state.inquiry.date)} (20:00–22:30). Orçamento ${money(state.inquiry.budget)}. Obs: ${escapeHtml(state.inquiry.notes)}</div>
+        <div class="bubble me">Obrigado! Vocês têm PA?</div>
+      `
+      : (status === 'Oferta enviada')
+        ? `
+          <div class="bubble me">Sim — podemos levar um PA pequeno se necessário.</div>
+          <div class="bubble me">Oferta: ${money(state.inquiry.payment.total)} total, sinal ${money(state.inquiry.payment.deposit)}. 2 x 45min.</div>
+          <div class="bubble">Perfeito — vamos confirmar agora.</div>
+        `
+        : `
+          <div class="bubble">Sinal recebido — reserva confirmada. Até lá!</div>
+          <div class="bubble me">Combinado. Fechamos detalhes perto da data.</div>
+        `;
+
+    const content = `
+      <div class="deal">
+        <div class="pane">
+          <h3>Conversas</h3>
+          <div class="conv">
+            <div class="c active">
+              <b>${escapeHtml(state.club.name)}</b><div class="muted" style="margin-top:4px">${escapeHtml(state.inquiry.date)} · ${money(state.inquiry.payment.total)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <h3>Chat</h3>
+          <div class="chat">
+            <div class="chatlog">${chatMessages}</div>
+            <div class="composer">
+              <input placeholder="Digite uma mensagem (demo)" onkeydown="if(event.key==='Enter'){toast('Mensagem enviada (demo).'); this.value='';}">
+              <button class="btn small" onclick="toast('Mensagem enviada (demo).')">Enviar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <h3>Controles</h3>
+          <div class="row">${statusPill}</div>
+          <div class="divider"></div>
+          <div class="kv"><span>Data</span><b>${escapeHtml(state.inquiry.date)}</b></div>
+          <div class="kv"><span>Hora</span><b>${escapeHtml(state.inquiry.start)}–${escapeHtml(state.inquiry.end)}</b></div>
+          <div class="kv"><span>Total proposto</span><b>${money(state.inquiry.payment.total)}</b></div>
+          <div class="kv"><span>Sinal</span><b>${money(state.inquiry.payment.deposit)}</b></div>
+          <div class="divider"></div>
+          ${actionBlock}
+          <div class="divider"></div>
+          <div class="hint">Dica: depois de enviar a oferta, troque para <b>Casa</b> e pague o sinal.</div>
+        </div>
+      </div>
+    `;
+    return appShell(musicianSide, '#/musician/deal-room', content);
+  }
+
+  function musicianBookings(){
+    const content = `
+      <div class="card">
+        <div class="row"><div><div class="h2">Reservas</div><p class="p">Lista MVP de reservas do artista.</p></div></div>
+        <div class="divider"></div>
+        <div class="item">
+          <div class="avatar"></div>
+          <div style="flex:1">
+            <h4>${escapeHtml(state.club.name)}</h4>
+            <p>${escapeHtml(state.inquiry.date)} · ${escapeHtml(state.inquiry.start)}–${escapeHtml(state.inquiry.end)} · ${money(state.inquiry.payment.total)}</p>
+            <div class="meta">
+              <span class="pill dot ${state.inquiry.status==='Confirmado'?'good':'warn'}">${escapeHtml(state.inquiry.status)}</span>
+              <span class="pill dot ${state.inquiry.payment.depositPaid?'good':'warn'}">${state.inquiry.payment.depositPaid?'Sinal recebido':'Aguardando sinal'}</span>
+              <a class="btn small" href="#/musician/deal-room">Abrir negociação</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return appShell(musicianSide, '#/musician/bookings', content);
+  }
+
+  function musicianPayouts(){
+    const content = `
+      <div class="card" style="max-width:860px">
+        <div class="h2">Pagamentos</div>
+        <p class="p">Placeholder MVP. Depois: Stripe, dados bancários, calendário de repasses.</p>
+        <div class="divider"></div>
+        <div class="two">
+          <div class="card flat" style="background:rgba(15,19,32,.65)">
+            <div class="h3">Saldo</div>
+            <div style="font-size:34px;font-weight:900">${state.inquiry.payment.depositPaid ? money(state.inquiry.payment.deposit) : money(0)}</div>
+            <div class="muted">Sinal recebido (demo)</div>
+          </div>
+          <div class="card flat" style="background:rgba(15,19,32,.65)">
+            <div class="h3">Dados bancários</div>
+            <div class="field"><div class="label">Conta</div><input placeholder="GB00 ...." /></div>
+            <button class="btn primary" onclick="toast('Salvo (demo).')">Salvar</button>
+          </div>
+        </div>
+      </div>
+    `;
+    return appShell(musicianSide, '#/musician/payouts', content);
+  }
+
+  function route(){
+    const hash = location.hash || '#/landing';
+    const parts = hash.replace('#','').split('/').filter(Boolean);
+    const [seg1, seg2, seg3] = parts;
+
+    if(seg1 === 'club') setRole('club');
+    if(seg1 === 'musician') setRole('musician');
+    if(seg1 === 'landing' || seg1 === 'login' || seg1 === 'signup-role' || seg1 === 'sitemap') setRole('public');
+
+    if(hash === '#/landing') return pageLanding();
+    if(hash === '#/sitemap') return pageSitemap();
+    if(hash === '#/login') return pageLogin();
+    if(hash === '#/signup-role') return pageSignupRole();
+
+    if(seg1 === 'club'){
+      if(seg2 && seg2.startsWith('onboarding-')) return clubOnboarding(Number(seg2.split('-')[1]||1));
+      if(seg2 === 'dashboard') return clubDashboard();
+      if(seg2 === 'search') return clubSearch();
+      if(seg2 === 'act') return clubActProfile(seg3 || 'act-1');
+      if(seg2 === 'deal-room') return clubDealRoom();
+      if(seg2 === 'bookings') return clubBookings();
+      if(seg2 === 'settings') return clubSettings();
+      return clubDashboard();
+    }
+
+    if(seg1 === 'musician'){
+      if(seg2 && seg2.startsWith('onboarding-')) return musicianOnboarding(Number(seg2.split('-')[1]||1));
+      if(seg2 === 'dashboard') return musicianDashboard();
+      if(seg2 === 'profile') return musicianProfile();
+      if(seg2 === 'deal-room') return musicianDealRoom();
+      if(seg2 === 'bookings') return musicianBookings();
+      if(seg2 === 'payouts') return musicianPayouts();
+      return musicianDashboard();
+    }
+
+    return pageLanding();
+  }
+
+  function render(){
+    renderTop();
+    document.getElementById('view').innerHTML = route();
+  }
+
+  window.addEventListener('hashchange', render);
+  window.addEventListener('load', ()=>{ if(!location.hash) location.hash = '#/landing'; render(); });
+</script>
+</body>
+</html>
